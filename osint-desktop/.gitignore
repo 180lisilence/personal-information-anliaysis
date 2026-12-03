@@ -1,0 +1,37 @@
+# ---- 依赖 ----
+node_modules/
+**/node_modules/
+
+# ---- 第三方上游源码（独立仓库，不纳入本工程版本库） ----
+third_party/
+
+# ---- 构建产物 ----
+dist/
+out/
+*.exe
+*.7z
+*.blockmap
+*.nsis
+*.apk
+*.idsig
+
+# ---- 运行时数据 / 日志 / 本地覆盖配置（含 Cookie/Token/apiHash，禁止入库） ----
+.userdata/
+*.log
+*.tmp
+*.bak
+config.local.json
+
+# ---- Python 缓存 ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- 系统/编辑器 ----
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/
+*.swp

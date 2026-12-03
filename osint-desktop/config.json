@@ -7,9 +7,23 @@
   "rateLimit": {
     "maxPerMinute": 30
   },
+  "update": {
+    "checkUrl": "",
+    "channel": "stable",
+    "autoCheck": true
+  },
   "dataSources": {
     "excludeGov": true,
     "custom": []
+  },
+  "security": {
+    "loopbackOnly": true,
+    "requireToken": false,
+    "experimentalMode": false,
+    "allowOrigins": []
+  },
+  "audit": {
+    "enabled": true
   },
   "targets": [
     {
@@ -47,10 +61,31 @@
     "timeout": 15000
   },
   "profileMap": {
-    "name": ["姓名", "名字", "name", "realName"],
-    "address": ["住址", "地址", "户籍地址", "生活住址", "address"],
-    "phone": ["电话", "手机号", "phone", "mobile"],
-    "idcard": ["身份证", "身份证号", "idcard", "idNo"]
+    "name": [
+      "姓名",
+      "名字",
+      "name",
+      "realName"
+    ],
+    "address": [
+      "住址",
+      "地址",
+      "户籍地址",
+      "生活住址",
+      "address"
+    ],
+    "phone": [
+      "电话",
+      "手机号",
+      "phone",
+      "mobile"
+    ],
+    "idcard": [
+      "身份证",
+      "身份证号",
+      "idcard",
+      "idNo"
+    ]
   },
   "lookupProviders": [
     {
@@ -62,8 +97,12 @@
       "authHeader": "X-Api-Key",
       "apiKey": "",
       "fields": {
-        "name": { "path": "0.name" },
-        "address": { "path": "0.current_addresses.0.address" }
+        "name": {
+          "path": "0.name"
+        },
+        "address": {
+          "path": "0.current_addresses.0.address"
+        }
       }
     },
     {
@@ -75,10 +114,26 @@
       "authHeader": "x-api-key",
       "apiKey": "",
       "contentType": "json",
-      "body": { "Phone": "{input}" },
+      "body": {
+        "Phone": "{input}"
+      },
       "fields": {
-        "name": { "combine": ["Name.FName", "Name.LName"] },
-        "address": { "combine": ["Address.House", "Address.Street", "Address.StrType", "Address.City", "Address.State", "Address.Zip"] }
+        "name": {
+          "combine": [
+            "Name.FName",
+            "Name.LName"
+          ]
+        },
+        "address": {
+          "combine": [
+            "Address.House",
+            "Address.Street",
+            "Address.StrType",
+            "Address.City",
+            "Address.State",
+            "Address.Zip"
+          ]
+        }
       }
     },
     {
@@ -91,9 +146,15 @@
       "authPrefix": "Basic ",
       "apiKey": "",
       "fields": {
-        "name": { "path": "entries.0.name" },
-        "address": { "path": "entries.0.address" },
-        "phone": { "path": "entries.0.phone" }
+        "name": {
+          "path": "entries.0.name"
+        },
+        "address": {
+          "path": "entries.0.address"
+        },
+        "phone": {
+          "path": "entries.0.phone"
+        }
       }
     },
     {
@@ -105,81 +166,115 @@
       "authHeader": "X-API-Key",
       "apiKey": "",
       "fields": {
-        "name": { "path": "0.data.0.name" },
-        "address": { "path": "0.data.0.address" },
-        "phone": { "path": "0.data.0.phone" }
+        "name": {
+          "path": "0.data.0.name"
+        },
+        "address": {
+          "path": "0.data.0.address"
+        },
+        "phone": {
+          "path": "0.data.0.phone"
+        }
       }
     },
     {
       "name": "intelx(泄露/暗网)",
-        "enabled": false,
-        "type": "any",
-        "method": "GET",
-        "url": "https://2.intelx.io/phonebook/search?term={input}",
-        "authHeader": "X-Key",
-        "apiKey": "",
-        "fields": {
-          "name": { "path": "0.name" },
-          "address": { "path": "0.address" }
-        }
-      },
-      {
-        "name": "thatsthem(美国 姓名→街道住址)",
-        "enabled": false,
-        "requireKey": false,
-        "type": "name",
-        "format": "html",
-        "method": "GET",
-        "url": "https://thatsthem.com/name/{input}",
-        "fields": {
-          "name": { "regex": "itemprop=\"name\"[^>]*>([^<]{2,60})<" },
-          "address": { "regex": "itemprop=\"streetAddress\"[^>]*>([^<]{3,120})<" },
-          "phone": { "regex": "itemprop=\"telephone\"[^>]*>([^<]{7,20})<" }
-        }
-      },
-      {
-        "name": "fastpeoplesearch(美国 姓名→街道住址)",
-        "enabled": false,
-        "requireKey": false,
-        "type": "name",
-        "format": "html",
-        "method": "GET",
-        "url": "https://www.fastpeoplesearch.com/name/{input}",
-        "fields": {
-          "name": { "regex": "itemprop=\"name\"[^>]*>([^<]{2,60})<" },
-          "address": { "regex": "itemprop=\"streetAddress\"[^>]*>([^<]{3,120})<" },
-          "phone": { "regex": "itemprop=\"telephone\"[^>]*>([^<]{7,20})<" }
-        }
-      },
-      {
-        "name": "truepeoplesearch(美国 姓名→街道住址)",
-        "enabled": false,
-        "requireKey": false,
-        "type": "name",
-        "format": "html",
-        "method": "GET",
-        "url": "https://www.truepeoplesearch.com/results?name={input}",
-        "fields": {
-          "name": { "regex": "class=\"h4\"[^>]*>([^<]{2,60})<" },
-          "address": { "regex": "<a[^>]+href=\"/address/[^\"]*\"[^>]*>([^<]{3,120})</a>" },
-          "phone": { "regex": "class=\"[^\"]*phone[^\"]*\"[^>]*>([^<]{7,20})<" }
-        }
-      },
-      {
-        "name": "searchpeoplefree(美国 姓名→街道住址)",
-        "enabled": false,
-        "requireKey": false,
-        "type": "name",
-        "format": "html",
-        "method": "GET",
-        "url": "https://www.searchpeoplefree.com/find/{input}",
-        "fields": {
-          "name": { "regex": "itemprop=\"name\"[^>]*>([^<]{2,60})<" },
-          "address": { "regex": "itemprop=\"streetAddress\"[^>]*>([^<]{3,120})<" },
-          "phone": { "regex": "itemprop=\"telephone\"[^>]*>([^<]{7,20})<" }
+      "enabled": false,
+      "type": "any",
+      "method": "GET",
+      "url": "https://2.intelx.io/phonebook/search?term={input}",
+      "authHeader": "X-Key",
+      "apiKey": "",
+      "fields": {
+        "name": {
+          "path": "0.name"
+        },
+        "address": {
+          "path": "0.address"
         }
       }
-    ],
+    },
+    {
+      "name": "thatsthem(美国 姓名→街道住址)",
+      "enabled": false,
+      "requireKey": false,
+      "type": "name",
+      "format": "html",
+      "method": "GET",
+      "url": "https://thatsthem.com/name/{input}",
+      "fields": {
+        "name": {
+          "regex": "itemprop=\"name\"[^>]*>([^<]{2,60})<"
+        },
+        "address": {
+          "regex": "itemprop=\"streetAddress\"[^>]*>([^<]{3,120})<"
+        },
+        "phone": {
+          "regex": "itemprop=\"telephone\"[^>]*>([^<]{7,20})<"
+        }
+      }
+    },
+    {
+      "name": "fastpeoplesearch(美国 姓名→街道住址)",
+      "enabled": false,
+      "requireKey": false,
+      "type": "name",
+      "format": "html",
+      "method": "GET",
+      "url": "https://www.fastpeoplesearch.com/name/{input}",
+      "fields": {
+        "name": {
+          "regex": "itemprop=\"name\"[^>]*>([^<]{2,60})<"
+        },
+        "address": {
+          "regex": "itemprop=\"streetAddress\"[^>]*>([^<]{3,120})<"
+        },
+        "phone": {
+          "regex": "itemprop=\"telephone\"[^>]*>([^<]{7,20})<"
+        }
+      }
+    },
+    {
+      "name": "truepeoplesearch(美国 姓名→街道住址)",
+      "enabled": false,
+      "requireKey": false,
+      "type": "name",
+      "format": "html",
+      "method": "GET",
+      "url": "https://www.truepeoplesearch.com/results?name={input}",
+      "fields": {
+        "name": {
+          "regex": "class=\"h4\"[^>]*>([^<]{2,60})<"
+        },
+        "address": {
+          "regex": "<a[^>]+href=\"/address/[^\"]*\"[^>]*>([^<]{3,120})</a>"
+        },
+        "phone": {
+          "regex": "class=\"[^\"]*phone[^\"]*\"[^>]*>([^<]{7,20})<"
+        }
+      }
+    },
+    {
+      "name": "searchpeoplefree(美国 姓名→街道住址)",
+      "enabled": false,
+      "requireKey": false,
+      "type": "name",
+      "format": "html",
+      "method": "GET",
+      "url": "https://www.searchpeoplefree.com/find/{input}",
+      "fields": {
+        "name": {
+          "regex": "itemprop=\"name\"[^>]*>([^<]{2,60})<"
+        },
+        "address": {
+          "regex": "itemprop=\"streetAddress\"[^>]*>([^<]{3,120})<"
+        },
+        "phone": {
+          "regex": "itemprop=\"telephone\"[^>]*>([^<]{7,20})<"
+        }
+      }
+    }
+  ],
   "telegram": {
     "enabled": false,
     "apiId": "",
@@ -195,9 +290,15 @@
         "queryTemplate": "{input}",
         "waitMs": 10000,
         "parse": {
-          "name": { "regex": "姓名[:：]\\s*([^\\s\\n]+)" },
-          "address": { "regex": "(?:住址|户籍地址?|地址)[:：]\\s*([^\\n]+)" },
-          "idcard": { "regex": "(?:身份证号?|证件号)[:：]\\s*([0-9Xx]{15,18})" }
+          "name": {
+            "regex": "姓名[:：]\\s*([^\\s\\n]+)"
+          },
+          "address": {
+            "regex": "(?:住址|户籍地址?|地址)[:：]\\s*([^\\n]+)"
+          },
+          "idcard": {
+            "regex": "(?:身份证号?|证件号)[:：]\\s*([0-9Xx]{15,18})"
+          }
         }
       },
       {
@@ -208,9 +309,15 @@
         "queryTemplate": "{input}",
         "waitMs": 10000,
         "parse": {
-          "name": { "regex": "姓名[:：]\\s*([^\\s\\n]+)" },
-          "address": { "regex": "(?:地址|收货地址|快递地址)[:：]\\s*([^\\n]+)" },
-          "phone": { "regex": "(?:手机|电话)[:：]\\s*([0-9]{7,15})" }
+          "name": {
+            "regex": "姓名[:：]\\s*([^\\s\\n]+)"
+          },
+          "address": {
+            "regex": "(?:地址|收货地址|快递地址)[:：]\\s*([^\\n]+)"
+          },
+          "phone": {
+            "regex": "(?:手机|电话)[:：]\\s*([0-9]{7,15})"
+          }
         }
       },
       {
@@ -221,10 +328,18 @@
         "queryTemplate": "{input}",
         "waitMs": 10000,
         "parse": {
-          "name": { "regex": "姓名[:：]\\s*([^\\s\\n]+)" },
-          "address": { "regex": "(?:住址|地址)[:：]\\s*([^\\n]+)" },
-          "phone": { "regex": "(?:手机|电话)[:：]\\s*([0-9]{7,15})" },
-          "idcard": { "regex": "(?:身份证号?|证件号)[:：]\\s*([0-9Xx]{15,18})" }
+          "name": {
+            "regex": "姓名[:：]\\s*([^\\s\\n]+)"
+          },
+          "address": {
+            "regex": "(?:住址|地址)[:：]\\s*([^\\n]+)"
+          },
+          "phone": {
+            "regex": "(?:手机|电话)[:：]\\s*([0-9]{7,15})"
+          },
+          "idcard": {
+            "regex": "(?:身份证号?|证件号)[:：]\\s*([0-9Xx]{15,18})"
+          }
         }
       }
     ]

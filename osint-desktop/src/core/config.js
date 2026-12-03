@@ -7,6 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const secretStore = require('./secret-store');
 
 const defaults = require('../../config.json');
 
@@ -48,12 +49,17 @@ function loadOverride() {
   return {};
 }
 
-const config = JSON.parse(JSON.stringify(deepMerge(defaults, loadOverride())));
+// 加载后解密落盘的敏感字段（内存中保持明文）
+const config = secretStore.openDeep(
+  JSON.parse(JSON.stringify(deepMerge(defaults, loadOverride())))
+);
 
 function save() {
   try {
     fs.mkdirSync(USER_DIR, { recursive: true });
-    fs.writeFileSync(USER_FILE, JSON.stringify(config, null, 2), 'utf8');
+    // 落盘前对敏感字段加密，避免明文写进 JSON
+    const sealed = secretStore.sealDeep(config);
+    fs.writeFileSync(USER_FILE, JSON.stringify(sealed, null, 2), 'utf8');
     return true;
   } catch (e) {
     console.error('[config] 保存失败:', e.message);

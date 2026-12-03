@@ -1,11 +1,13 @@
 {
   "name": "osint-desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "个人信息聚合工具（桌面客户端）",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
     "server": "node server/index.js",
+    "test": "node scripts/run-tests.js",
+    "test:smoke": "node test-exe-smoke.js && node test-exe-quick.js && node test-exe-autopwn.js && node test-exe-discover.js",
     "build": "electron-builder --win"
   },
   "author": "",

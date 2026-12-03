@@ -85,12 +85,17 @@
     .logbox div { padding:1px 0; }
     .logbox .hit { color:var(--ok); }
     .logbox .warn { color:var(--warn); }
+    .hist-row { padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; cursor:pointer; }
+    .hist-row:hover { color:var(--fg); }
+    .tl { padding:6px 0; border-bottom:1px solid var(--border); font-size:13px; }
+    .tag-src { color:var(--muted); font-size:11px; }
   </style>
 </head>
 <body>
   <header>
     <h1>个人信息聚合工具</h1>
     <span class="badge" id="scannerBadge">加载中…</span>
+    <span class="badge" id="versionBadge"></span>
   </header>
   <main>
     <div class="row big">
@@ -100,6 +105,39 @@
     <div class="hint">输手机号或身份证号，直接出姓名 / 住址 / 电话 / 身份证号。还没有数据源？点下面「开始自动找源」，应用自己去找。</div>
 
     <div class="result" id="result"></div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>历史记录</h3>
+      <div class="row" style="gap:8px; margin-bottom:10px">
+        <input type="text" id="histQ" placeholder="关键字（姓名 / 手机 / 身份证）" />
+        <select id="histValid">
+          <option value="">全部状态</option>
+          <option value="true">有效</option>
+          <option value="false">失败</option>
+        </select>
+        <button class="ghost" id="histReload">刷新</button>
+      </div>
+      <div id="histList"><div class="hint">暂无记录</div></div>
+      <div id="histDetail"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>反馈与问题</h3>
+      <div class="hint">反馈仅保存在本机，不会上传远端；描述遇到的问题或建议即可。</div>
+      <div class="line" style="margin-top:10px">
+        <select id="fbType">
+          <option value="bug">问题</option>
+          <option value="suggestion">建议</option>
+          <option value="other">其他</option>
+        </select>
+        <input type="text" id="fbContact" placeholder="联系方式（可选）" />
+      </div>
+      <textarea id="fbMessage" rows="3" style="width:100%;background:var(--panel);border:1px solid var(--border);color:var(--fg);border-radius:10px;padding:10px;font-family:inherit;margin-top:8px"></textarea>
+      <div class="line" style="margin-top:8px">
+        <button class="ghost" id="fbSend">提交反馈</button>
+        <span class="hint" id="fbMsg"></span>
+      </div>
+    </div>
 
     <div class="card" style="margin-top:16px">
       <h3>① 自动找源（不用你提供网址，点一下就行）</h3>
@@ -495,6 +533,7 @@
         lastJson = j;
 
         let html = renderStandardCard(j.standard);
+        html += await renderGraphPanels(j);
         html += renderGraph(j.profile, j.input);
         if (j.count === 0) {
           html += '<div class="card empty">未匹配到任何本地数据源。在线源将在联网时检索公开足迹。</div>';
@@ -512,11 +551,21 @@
           html += '</div>';
         });
 
-        html += `<div class="export"><button id="expJson">导出 JSON</button><button id="expCsv">导出 CSV</button></div>`;
+        html += `<div class="export"><button id="expJson">导出 JSON</button><button id="expCsv">导出 CSV</button><button id="expMd">导出 Markdown 报告</button></div>`;
         $result.innerHTML = html;
 
         document.getElementById('expJson').onclick = () => download(JSON.stringify(j, null, 2), 'profile.json', 'application/json');
         document.getElementById('expCsv').onclick = () => download(toCsv(j), 'profile.csv', 'text/csv');
+        document.getElementById('expMd').onclick = async () => {
+          try {
+            const r = await fetch('/api/report/markdown', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ standard: j.standard, profile: j.profile, results: j.results, input: j.input }),
+            });
+            const rep = await r.json();
+            download(rep.markdown || '', 'report.md', 'text/markdown');
+          } catch (e) { alert('报告生成失败：' + e.message); }
+        };
       } catch (e) {
         $result.innerHTML = `<div class="card">请求失败：${escapeHtml(e.message)}</div>`;
       } finally {
@@ -546,11 +595,11 @@
     $input.addEventListener('keydown', (e) => { if (e.key === 'Enter') $run.click(); });
 
     function toBatchCsv(j) {
-      const rows = [['输入', '姓名', '住址', '省', '市', '运营商', '出生', '性别']];
+      const rows = [['输入', '姓名', '住址', '省', '市', '运营商', '出生', '性别', '来源', '采集时间']];
       (j.results || []).forEach((r) => {
         const p = r.profile || {};
         const s = r.standard || {};
-        rows.push([r.input, s.name || '', s.address || '', p.province || '', p.city || '', p.operator || '', p.birth || '', p.gender || '']);
+        rows.push([r.input, s.name || '', s.address || '', p.province || '', p.city || '', p.operator || '', p.birth || '', p.gender || '', (r.sources || []).join('; '), r.collectedAt || '']);
       });
       return rows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     }
@@ -1378,6 +1427,121 @@
         $('netNow').textContent = d.current || '未配置' + (d.found && d.found.length ? '（检测到系统代理：' + d.found[0] + '）' : '');
       } catch (e) { $('netNow').textContent = '读取失败'; }
     })();
+
+    // ---------- 版本检查 ----------
+    async function checkVersion() {
+      try {
+        const j = await (await fetch('/api/version/check')).json();
+        const badge = document.getElementById('versionBadge');
+        if (badge) badge.textContent = 'v' + j.current + (j.hasUpdate ? ' · 有新版本' : '');
+      } catch (e) { /* 后端未连接时不显示 */ }
+    }
+    checkVersion();
+
+    // ---------- 历史记录 ----------
+    async function loadHistory() {
+      const q = document.getElementById('histQ').value.trim();
+      const valid = document.getElementById('histValid').value;
+      const params = new URLSearchParams();
+      if (q) params.set('q', q);
+      if (valid) params.set('valid', valid);
+      try {
+        const j = await (await fetch('/api/history?' + params.toString())).json();
+        const items = j.items || [];
+        const list = document.getElementById('histList');
+        if (!items.length) { list.innerHTML = '<div class="hint">暂无记录</div>'; return; }
+        list.innerHTML = items.map((it) =>
+          `<div class="hist-row" data-id="${it.id}"><strong>${escapeHtml(it.input)}</strong> ` +
+          `<span class="tag-src">${escapeHtml(it.created_at || '')}</span>` +
+          `<div class="tag-src">${(it.results || []).map((x) => escapeHtml(x.source)).join('、')}</div></div>`
+        ).join('');
+        document.querySelectorAll('.hist-row').forEach((el) => {
+          el.onclick = () => openHistory(el.dataset.id);
+        });
+      } catch (e) { document.getElementById('histList').innerHTML = '<div class="card">读取历史失败：' + escapeHtml(e.message) + '</div>'; }
+    }
+
+    async function openHistory(id) {
+      const detail = document.getElementById('histDetail');
+      try {
+        const j = await (await fetch('/api/history/' + id)).json();
+        if (!j.ok) { detail.innerHTML = '<div class="card">读取失败</div>'; return; }
+        const t = j.item;
+        let html = '<div class="card"><h3>记录 #' + t.id + ' · ' + escapeHtml(t.input) + '</h3>';
+        html += renderStandardCard(t.standard);
+        (t.results || []).forEach((item) => {
+          const validCls = item.valid === true ? 'ok' : (item.valid === false ? 'no' : '');
+          const validTxt = item.valid === true ? '校验通过' : (item.valid === false ? '校验失败' : '');
+          html += `<div class="card"><h3>${escapeHtml(item.source)}${validTxt ? `<span class="valid ${validCls}">${validTxt}</span>` : ''}</h3>`;
+          if (item.error) html += `<div class="empty">错误：${escapeHtml(item.error)}</div>`;
+          else if (item.data) html += kvTable(item.data);
+          html += '</div>';
+        });
+        html += `<div class="export"><button id="histMd">导出 Markdown</button></div></div>`;
+        detail.innerHTML = html;
+        document.getElementById('histMd').onclick = async () => {
+          const rep = await (await fetch('/api/report/' + t.id)).json();
+          download(rep.markdown || '', 'report.md', 'text/markdown');
+        };
+      } catch (e) { detail.innerHTML = '<div class="card">读取失败：' + escapeHtml(e.message) + '</div>'; }
+    }
+
+    document.getElementById('histReload').onclick = loadHistory;
+    loadHistory();
+
+    // ---------- 图谱 / 时间线面板 ----------
+    async function renderGraphPanels(payload) {
+      let html = '';
+      try {
+        const [g, t] = await Promise.all([
+          fetch('/api/graph', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ standard: payload.standard, results: payload.results }) }).then((r) => r.json()),
+          fetch('/api/timeline', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ standard: payload.standard, results: payload.results }) }).then((r) => r.json()),
+        ]);
+        if (g.graph && g.graph.nodes && g.graph.nodes.length) {
+          html += '<div class="card"><h3>关系图谱</h3>';
+          g.graph.nodes.forEach((n) => {
+            const src = n.source ? ` <span class="tag-src">来源:${escapeHtml(n.source)}</span>` : '';
+            html += `<div class="kv"><span class="k">${escapeHtml(n.type)}</span><span>${escapeHtml(n.label)}${src}</span></div>`;
+          });
+          html += '</div>';
+        }
+        if (t.timeline && t.timeline.events && t.timeline.events.length) {
+          html += '<div class="card"><h3>时间线</h3>';
+          t.timeline.events.forEach((e) => {
+            const src = e.source ? ` <span class="tag-src">来源:${escapeHtml(e.source)}</span>` : '';
+            html += `<div class="tl"><strong>${escapeHtml(e.time)}</strong> · ${escapeHtml(e.label)}${src}</div>`;
+          });
+          html += '</div>';
+        }
+      } catch (e) { /* 图谱/时间线失败不阻断结果展示 */ }
+      return html;
+    }
+
+    // ---------- 反馈 ----------
+    document.getElementById('fbSend').onclick = async () => {
+      const message = document.getElementById('fbMessage').value.trim();
+      const msgEl = document.getElementById('fbMsg');
+      if (!message) { msgEl.textContent = '请填写内容'; return; }
+      try {
+        const r = await fetch('/api/feedback', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: document.getElementById('fbType').value, message, contact: document.getElementById('fbContact').value.trim() }),
+        });
+        const j = await r.json();
+        msgEl.textContent = j.ok ? '已提交（仅本机留存）' : '提交失败';
+        if (j.ok) { document.getElementById('fbMessage').value = ''; document.getElementById('fbContact').value = ''; }
+      } catch (e) { msgEl.textContent = '提交失败：' + e.message; }
+    };
+
+    // ---------- 前端错误上报到本地日志 ----------
+    window.addEventListener('error', (ev) => {
+      fetch('/api/logs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ level: 'ERROR', msg: String(ev.message || 'script error'), meta: { src: ev.filename, line: ev.lineno } }) }).catch(() => {});
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      fetch('/api/logs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ level: 'ERROR', msg: 'unhandledrejection', meta: { reason: String(ev.reason) } }) }).catch(() => {});
+    });
 
     (async () => { await loadTgStatus(); await fillApiFields(); })();
   </script>

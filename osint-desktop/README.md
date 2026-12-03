@@ -397,6 +397,18 @@ GET  /apps                                    → 已有应用（已有就直接
 | `/api/offsec/autopwn/status?id=` | GET | 轮询任务进度（steps 日志 + 阶段性结果） |
 | `/api/offsec/autopwn/stop` | POST | 请求停止任务 |
 | `/api/offsec/import` | POST | 把扫到的接口批量导入 `targets` |
+| `/api/history` | GET | 历史记录列表，支持 `q` / `source` / `valid` / `from` / `to` 筛选 |
+| `/api/history/:id` | GET | 单条历史详情（标准档案 + 各源结果） |
+| `/api/report/:id` | GET | 历史记录导出 Markdown 报告 |
+| `/api/graph` | POST | 由标准档案 + 结果派生轻量关系图谱（节点 / 边带来源证据） |
+| `/api/timeline` | POST | 由标准档案 + 结果派生时间线事件 |
+| `/api/tasks` | GET | 任务中心列表（进度 / 状态 / 结果） |
+| `/api/tasks/:id` | GET | 单个任务快照 |
+| `/api/tasks/:id/stop` | POST | 请求停止运行中的任务 |
+| `/api/tasks/:id/retry` | POST | 按原输入重跑任务，返回新 `jobId` |
+| `/api/version/check` | GET | 版本检查；未配置清单 URL 时纯离线返回当前版本 |
+| `/api/feedback` | GET / POST | 反馈列表 / 提交反馈（仅本机落库，不上传远端） |
+| `/api/logs` | POST | 前端错误 / 告警上报，写入本地结构化日志 |
 
 ## 测试脚本
 
@@ -411,6 +423,11 @@ GET  /apps                                    → 已有应用（已有就直接
 | `node test-autopwn.js` | 一键链条端到端：侦察 → 破登录 → 扫荡 → 接管 → 导入 targets | 15/15 |
 | `node test-mt.js` | MTProxy 配置与 my.telegram.org 应用解析 | 12/12 |
 | `node test-scanners.js` / `test-api.js` / `test-full.js` / `test-lookup.js` / `test-batch.js` | 数据源与查询主链路 | — |
+| `node test-tasks.js` | 任务中心：状态 / 重试 / 取消 / 404 | — |
+| `node test-filters.js` | 历史多维筛选与结果去重 | — |
+| `node test-graph.js` | 图谱 / 时间线证据链 | — |
+| `node test-version.js` | 版本检查离线降级 | — |
+| `node test-feedback.js` | 反馈落库与空内容拦截 | — |
 | `node scripts/check-asar.js` | 校验 dist 内 asar 是否打入全部核心模块 | — |
 
 ## 注意事项
@@ -428,3 +445,56 @@ GET  /apps                                    → 已有应用（已有就直接
 - [sherlock-project/sherlock](https://github.com/sherlock-project/sherlock) — 用户名搜索
 - [megadose/holehe](https://github.com/megadose/holehe) — 邮箱注册检测
 - [OSINTool](https://gitee.com/djchanahcjd/osintool) — 桌面端结构参考
+
+## 工程与开发说明
+
+### 环境要求
+
+- Node.js 22.x（开发与运行后端 / Electron 所需）
+- npm 10.x
+- 可选：Python 3.10+（仅 maigret / holehe 在线源需要；不装不影响离线底座）
+- 操作系统：Windows 10 / 11（x64）；其他平台未做兼容性认证
+
+### 安装与开发
+
+```bash
+# 安装依赖
+npm install
+
+# 开发模式：启动 Electron 客户端（内置后端自动拉起）
+npm run start
+
+# 仅启动本地后端（http://127.0.0.1:3999）
+npm run server
+```
+
+### 测试
+
+```bash
+# 离线测试套件（无需打包产物、无需真实设备）
+npm test
+
+# 打包后冒烟测试（需先启动 dist 内 exe，后端监听 3999）
+npm run test:smoke
+```
+
+### 打包
+
+```bash
+# 产出 NSIS 安装包到 dist/
+npm run build
+```
+
+### Python 可选依赖
+
+maigret / holehe 为可选在线源，未安装时对应扫描器优雅降级并在界面给出诊断，不影响其余数据源。安装方式见 `requirements.txt` 与 `scripts/install-python-deps.bat`。
+
+### 目录与文档
+
+- `src/scanners/`：数据源插件（继承 `base.js` 的 `Scanner`）
+- `src/core/`：聚合引擎、配置、网络、侦察、突破等核心模块
+- `server/`：本地 Express 后端与 HTTP 接口
+- `renderer/`：前端单页界面
+- `third_party/SOURCES.md`：上游开源项目来源与许可证清单
+- `CHANGELOG.md`：版本变更记录
+- `docs/`：验收标准、测试报告模板、架构决策记录（ADR）、路线图
