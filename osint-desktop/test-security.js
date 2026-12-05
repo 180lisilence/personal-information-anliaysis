@@ -93,5 +93,39 @@ function mockRes() {
   check('解密往返一致', JSON.stringify(opened), JSON.stringify(orig));
 })();
 
+// 5. 本地令牌闸门
+(function tokenGateTests() {
+  const config = require('./src/core/config');
+  const saved = { requireToken: config.security.requireToken, localToken: config.security.localToken };
+  try {
+    // 闸门关闭时放行
+    config.security.requireToken = false;
+    let res = mockRes(); let next = false;
+    security.authToken({ headers: {} }, res, () => { next = true; });
+    check('令牌闸门关闭时放行', next, true);
+
+    // 开启且令牌匹配
+    config.security.requireToken = true;
+    config.security.localToken = 'secret-123';
+    res = mockRes(); next = false;
+    security.authToken({ headers: { 'x-local-token': 'secret-123' } }, res, () => { next = true; });
+    check('令牌匹配放行', next, true);
+
+    // 开启但令牌缺失 → 401
+    res = mockRes(); next = false;
+    security.authToken({ headers: {} }, res, () => { next = true; });
+    check('缺令牌拒绝 401', res.statusCode, 401);
+    check('缺令牌不进入路由', next, false);
+
+    // 开启但令牌错误 → 401
+    res = mockRes(); next = false;
+    security.authToken({ headers: { 'x-local-token': 'wrong' } }, res, () => { next = true; });
+    check('错令牌拒绝 401', res.statusCode, 401);
+  } finally {
+    config.security.requireToken = saved.requireToken;
+    config.security.localToken = saved.localToken;
+  }
+})();
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败');
 process.exit(fail ? 1 : 0);

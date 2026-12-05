@@ -11,8 +11,7 @@
     <application
         android:label="OSINT聚合"
         android:icon="@mipmap/ic_launcher"
-        android:allowBackup="true"
-        android:usesCleartextTraffic="true"
+        android:allowBackup="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity

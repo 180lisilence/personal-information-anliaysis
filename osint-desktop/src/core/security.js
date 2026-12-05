@@ -56,6 +56,16 @@ function requireExperimental(req, res, next) {
   });
 }
 
+// 可选本地令牌闸门：config.security.requireToken 开启后，校验 X-Local-Token。
+// 未开启时完全放行；开启但未配置 localToken 时 fail-closed（401）。
+function authToken(req, res, next) {
+  if (!(config.security && config.security.requireToken)) return next();
+  const expected = String((config.security && config.security.localToken) || '');
+  const provided = String(req.headers['x-local-token'] || '');
+  if (expected && provided === expected) return next();
+  res.status(401).json({ error: '未授权：本地令牌校验失败', code: 'UNAUTHORIZED' });
+}
+
 // ---- 审计日志 ----
 function audit(action, target, detail) {
   try {
@@ -104,6 +114,7 @@ function safeShellArg(input) {
 
 module.exports = {
   corsSafe,
+  authToken,
   requireExperimental,
   isExperimentalEnabled,
   audit,

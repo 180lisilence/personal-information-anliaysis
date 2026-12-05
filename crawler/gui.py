@@ -490,6 +490,4 @@ def main():
 
 
 if __name__ == "__main__":
-    import urllib3
-    urllib3.disable_warnings()
     main()

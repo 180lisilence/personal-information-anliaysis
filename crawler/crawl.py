@@ -101,7 +101,7 @@ def fetch(url: str, timeout: int = 20, retries: int = 2, render: bool = False,
                 if proxies:
                     s.proxies.update(proxies)
                 resp = s.get(url, headers=HEADERS, timeout=timeout,
-                             allow_redirects=True, verify=False)
+                             allow_redirects=True, verify=True)
                 resp.raise_for_status()
                 if not resp.encoding or resp.encoding.lower() == "iso-8859-1":
                     resp.encoding = resp.apparent_encoding or "utf-8"
@@ -363,6 +363,4 @@ def main():
 
 
 if __name__ == "__main__":
-    import urllib3
-    urllib3.disable_warnings()
     main()

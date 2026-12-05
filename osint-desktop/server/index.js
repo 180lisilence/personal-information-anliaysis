@@ -1,7 +1,6 @@
 'use strict';
 
 const express = require('express');
-const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const { buildProfile } = require('../src/core/profile');
@@ -27,10 +26,11 @@ const version = require('../src/core/version');
 const { dedupeResults } = require('../src/core/aggregate');
 
 const app = express();
-app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 // 本地接口安全收口：拒绝跨站浏览器调用
 app.use(security.corsSafe);
+// 可选本地令牌闸门：开启 requireToken 后校验 X-Local-Token
+app.use(security.authToken);
 app.use(express.static(path.join(__dirname, '..', 'renderer')));
 
 // 动态加载 scanners 目录下所有插件

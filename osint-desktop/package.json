@@ -47,9 +47,8 @@
     "electron-builder": "^24.13.3"
   },
   "dependencies": {
-    "cors": "^2.8.5",
     "express": "^4.19.2",
     "telegram": "^2.26.22",
-    "undici": "^6.29.0"
+    "undici": "^6.29.2"
   }
 }
