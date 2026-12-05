@@ -20,6 +20,9 @@ __pycache__/
 crawler/output/
 *.dat
 
+# 第三方样本摸底归档（不入库）
+base-triage/
+
 # 系统 / 编辑器
 .DS_Store
 Thumbs.db
