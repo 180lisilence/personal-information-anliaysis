@@ -15,10 +15,21 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
-SDK = r"D:\TOOL\Android\Sdk"
+def _first_existing(candidates, fallback):
+    for c in candidates:
+        if c and os.path.isdir(c):
+            return c
+    return fallback
+
+
+# SDK / JDK 路径优先取环境变量，避免把本机绝对路径写死在脚本里。
+SDK = _first_existing(
+    [os.environ.get("ANDROID_SDK_ROOT"), os.environ.get("ANDROID_HOME")],
+    r"D:\TOOL\Android\Sdk",
+)
 BUILD_TOOLS = os.path.join(SDK, "build-tools", "35.0.0")
 PLATFORM_JAR = os.path.join(SDK, "platforms", "android-35", "android.jar")
-JDK = r"D:\TOOL\jdk"
+JDK = _first_existing([os.environ.get("JAVA_HOME")], r"D:\TOOL\jdk")
 
 JAVA = os.path.join(JDK, "bin", "java.exe")
 JAVAC = os.path.join(JDK, "bin", "javac.exe")
@@ -38,7 +49,8 @@ KEYSTORE = os.path.join(ROOT, "keystore.jks")
 FINAL_APK = os.path.join(ROOT, "WebCrawler.apk")
 
 MIN_SDK, TARGET_SDK = "29", "34"
-KS_PASS, KS_ALIAS = "123456", "webcrawler"
+# 签名库口令优先取环境变量 KS_PASS，避免弱口令明文写死在脚本里。
+KS_PASS, KS_ALIAS = os.environ.get("KS_PASS") or "123456", "webcrawler"
 
 
 def decode(b: bytes) -> str:

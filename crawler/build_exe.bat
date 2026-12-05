@@ -7,9 +7,12 @@ rem ============================================================
 setlocal
 cd /d "%~dp0"
 
-set "PYEXE=E:\pythonpath\python.exe"
-if not exist "%PYEXE%" set "PYEXE=C:\Users\19513\.workbuddy\binaries\python\envs\default\Scripts\python.exe"
-if not exist "%PYEXE%" set "PYEXE=python"
+set "PYEXE="
+if defined PYTHON_EXE set "PYEXE=%PYTHON_EXE%"
+if not defined PYEXE (
+  where py >nul 2>&1 && set "PYEXE=py -3"
+)
+if not defined PYEXE set "PYEXE=python"
 
 echo [1/2] using python: %PYEXE%
 "%PYEXE%" -c "import PyInstaller" >nul 2>&1

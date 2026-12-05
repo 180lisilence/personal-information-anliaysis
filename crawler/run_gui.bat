@@ -9,12 +9,19 @@ setlocal
 cd /d "%~dp0"
 
 rem --- pick a Python that has tkinter (the GUI needs it) ---
-set "PYW=E:\pythonpath\pythonw.exe"
-set "PYEXE=E:\pythonpath\python.exe"
-if not exist "%PYEXE%" set "PYEXE=C:\Users\19513\.workbuddy\binaries\python\envs\default\Scripts\python.exe"
-if not exist "%PYEXE%" set "PYEXE=python"
-if not exist "%PYW%" set "PYW=C:\Users\19513\.workbuddy\binaries\python\envs\default\Scripts\pythonw.exe"
-if not exist "%PYW%" set "PYW=%PYEXE%"
+rem  resolution: PYTHON_EXE/PYTHONW_EXE env -> py launcher -> PATH python.
+set "PYEXE="
+if defined PYTHON_EXE set "PYEXE=%PYTHON_EXE%"
+set "PYW="
+if defined PYTHONW_EXE set "PYW=%PYTHONW_EXE%"
+if not defined PYEXE (
+  where py >nul 2>&1 && (set "PYEXE=py -3" & set "PYW=pyw -3")
+)
+if not defined PYEXE (
+  set "PYEXE=python"
+  set "PYW=pythonw"
+)
+if not defined PYW set "PYW=%PYEXE%"
 
 rem --- sanity check: tkinter ---
 "%PYEXE%" -c "import tkinter" >nul 2>&1
