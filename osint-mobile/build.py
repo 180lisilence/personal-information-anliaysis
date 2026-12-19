@@ -32,7 +32,15 @@ SDK = _first_existing(
     [os.environ.get("ANDROID_SDK_ROOT"), os.environ.get("ANDROID_HOME")],
     r"D:\TOOL\Android\Sdk",
 )
-BUILD_TOOLS = os.path.join(SDK, "build-tools", "35.0.0")
+def _pick_build_tools():
+    bt_root = os.path.join(SDK, "build-tools")
+    for ver in ("35.0.0", "34.0.0", "36.0.0"):
+        cand = os.path.join(bt_root, ver)
+        if os.path.isdir(cand) and os.path.exists(os.path.join(cand, "aapt2.exe")):
+            return cand
+    return os.path.join(bt_root, "34.0.0")
+
+BUILD_TOOLS = _pick_build_tools()
 PLATFORM_JAR = os.path.join(SDK, "platforms", "android-35", "android.jar")
 JDK = _first_existing([os.environ.get("JAVA_HOME")], r"D:\TOOL\jdk")
 
@@ -45,7 +53,7 @@ D8_JAR = os.path.join(BUILD_TOOLS, "lib", "d8.jar")
 APKSIGNER_JAR = os.path.join(BUILD_TOOLS, "lib", "apksigner.jar")
 
 MIN_SDK, TARGET_SDK = "29", "34"
-VERSION_CODE, VERSION_NAME = "1", "0.2.0"
+VERSION_CODE, VERSION_NAME = "2", "0.3.0"
 # 签名库口令优先取环境变量 KS_PASS，避免弱口令明文写死在脚本里。
 KS_PASS, KS_ALIAS = os.environ.get("KS_PASS") or "123456", "osintmobile"
 KS_NAME = "osint-mobile.jks"

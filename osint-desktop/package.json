@@ -1,6 +1,6 @@
 {
   "name": "osint-desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "个人信息聚合工具（桌面客户端）",
   "main": "electron/main.js",
   "scripts": {
@@ -22,7 +22,11 @@
       "renderer/**/*",
       "data/**/*",
       "config.json",
-      "package.json"
+      "package.json",
+      "third_party/sherlock/sherlock_project/resources/data.json",
+      "third_party/whatsmyname/wmn-data.json",
+      "third_party/blackbird/data/**/*",
+      "third_party/SOURCES.md"
     ],
     "win": {
       "target": [

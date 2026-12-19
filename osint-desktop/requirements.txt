@@ -8,3 +8,8 @@ requests>=2.31.0
 aiohttp>=3.9.0
 beautifulsoup4>=4.12.0
 lxml>=5.0.0
+
+# 可选：GHunt（third_party/ghunt，需 Python 3.10+，登录态由 ghunt login 建立）
+# httpx>=0.27.0
+# rich_argparse>=4.0.0
+# 可选：email2phonenumber（third_party/email2phonenumber，仅需 beautifulsoup4 / requests）

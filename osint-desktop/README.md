@@ -33,8 +33,14 @@ npm run build -- --win
 | `idcard` | 离线 | 身份证解析：省/市、出生日期、年龄、性别、生肖、星座、校验位验证 |
 | `online-phone` | 在线 | 搜索引擎公开足迹检索（Bing / 百度 dork） |
 | `online-username` | 在线 | 用户名 / 邮箱的公开足迹检索 |
+| `sherlock-username` | 在线 | Sherlock 规则集用户名跨站存在性检测（内置规则，无需 Python） |
+| `whatsmyname-username` | 在线 | WhatsMyName 规则集用户名跨站存在性检测（内置规则，无需 Python） |
+| `blackbird-email` | 在线 | Blackbird 规则集邮箱注册检测（内置规则，补充 holehe） |
 | `maigret-social` | 在线 | 用户名跨 3000+ 站点搜索（需 Python + Maigret 依赖） |
 | `holehe-email` | 在线 | 邮箱在 120+ 站点的注册检测（需 Python + holehe） |
+| `phoneinfoga-phone` | 外部 | PhoneInfoga 手机号国际侦察（外部二进制，缺失降级） |
+| `ghunt-email` | 外部 | GHunt Google 账号邮箱侦察（需 Python + 登录态，缺失降级） |
+| `email2phone` | 外部 | email2phonenumber 邮箱反查手机号 PoC（需 Python，缺失降级） |
 
 新增数据源：在 `src/scanners/` 下新建插件，继承 `base.js` 的 `Scanner`，实现 `canHandle()` 与 `scan()` 即可，服务启动时自动加载。
 

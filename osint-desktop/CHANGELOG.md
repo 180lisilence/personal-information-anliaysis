@@ -2,7 +2,22 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本。
 
-## [Unreleased] — v0.2.0（可维护 MVP）
+## [0.3.0] — 开源单点数据源接入
+
+### 新增
+- 规则化站点探测引擎（`src/core/rule-probe.js`）：统一加载 Sherlock / WhatsMyName / Blackbird 三套开源站点规则，内置受控并发池直连探测，不依赖 Python / Go 运行时。
+- `sherlock-username`：Sherlock 规则集用户名跨站存在性检测（473 站，已过滤 NSFW）。
+- `whatsmyname-username`：WhatsMyName 规则集用户名跨站存在性检测（652 站，已过滤 NSFW）。
+- `blackbird-email`：Blackbird 规则集邮箱注册检测（补充 holehe）。
+- `phoneinfoga-phone`：适配外部 PhoneInfoga 二进制，手机号国际侦察（缺失优雅降级）。
+- `ghunt-email`：适配外部 GHunt，Google 账号邮箱侦察（需 Python 3.10+ 与登录态，缺失降级）。
+- `email2phone`：适配外部 email2phonenumber，邮箱反查手机号 PoC（缺失降级）。
+- 配置项：`dataSources.excludeNsfw`（默认开启）、`dataSources.maxSitesPerSource`（单源探测上限）。
+
+### 变更
+- 规则数据集落盘 `third_party/whatsmyname/`、`third_party/blackbird/`，第三方来源与许可证清单同步更新。
+
+## [0.2.0] — 可维护 MVP
 
 ### 新增
 - 工程基线：`.gitignore`、CI 工作流、README 环境/开发/测试/打包说明、第三方来源与许可证清单。

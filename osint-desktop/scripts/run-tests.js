@@ -19,6 +19,7 @@ const SUITES = [
   'test-lookup.js',
   'test-mt.js',
   'test-scanners.js',
+  'test-rule-probe.js',
   'test-standard.js',
   'test-tg.js',
   'test-api.js',
